@@ -327,12 +327,12 @@ export function ExamPage() {
               onSubmit();
             }
           }}
-          disabled={remainingSeconds > 300}
+          disabled={remainingSeconds > 90 * 60}
           variant="danger"
           size="sm"
-          title={remainingSeconds > 300 ? 'Available in the last 5 minutes' : 'Submit your exam'}
+          title={remainingSeconds > 90 * 60 ? 'Available in the last 90 minutes' : 'Submit your exam'}
         >
-          {remainingSeconds > 300 ? `Submit (in ${Math.ceil((remainingSeconds - 300) / 60)}m)` : 'Submit Exam'}
+          {remainingSeconds > 90 * 60 ? `Submit (in ${Math.ceil((remainingSeconds - 90 * 60) / 60)}m)` : 'Submit Exam'}
         </Button>
       </div>
 
