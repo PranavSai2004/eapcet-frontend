@@ -16,7 +16,8 @@ export function getCandidateInfo() {
   if (!data || typeof data !== 'object') return null;
   const name = typeof data.name === 'string' ? data.name : '';
   const phone = typeof data.phone === 'string' ? data.phone : '';
-  return { name, phone };
+  const collegeName = typeof data.collegeName === 'string' ? data.collegeName : '';
+  return { name, phone, collegeName };
 }
 
 export function isCandidateInfoValid(candidate) {
@@ -28,7 +29,8 @@ export function isCandidateInfoValid(candidate) {
 export function setCandidateInfo(candidate) {
   const name = candidate?.name?.trim?.() ?? '';
   const phone = candidate?.phone?.trim?.() ?? '';
-  localStorage.setItem(CANDIDATE_INFO_KEY, JSON.stringify({ name, phone }));
+  const collegeName = candidate?.collegeName?.trim?.() ?? '';
+  localStorage.setItem(CANDIDATE_INFO_KEY, JSON.stringify({ name, phone, collegeName }));
 }
 
 export function clearCandidateInfo() {

@@ -15,14 +15,18 @@ export function CandidatePage() {
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [collegeName, setCollegeName] = useState('');
   const [error, setError] = useState(null);
 
   const candidate = useMemo(
-    () => ({ name: name.trim(), phone: normalizePhone(phone) }),
-    [name, phone]
+    () => ({ name: name.trim(), phone: normalizePhone(phone), collegeName: collegeName.trim() }),
+    [name, phone, collegeName]
   );
 
-  const isValid = useMemo(() => isCandidateInfoValid(candidate), [candidate]);
+  const isValid = useMemo(
+    () => isCandidateInfoValid(candidate) && candidate.collegeName.length >= 3,
+    [candidate]
+  );
 
   function onContinue(e) {
     e.preventDefault();
@@ -35,6 +39,11 @@ export function CandidatePage() {
 
     if (!/^\d{10}$/.test(candidate.phone)) {
       setError(new Error('Please enter a valid 10-digit phone number.'));
+      return;
+    }
+
+    if (!candidate.collegeName || candidate.collegeName.trim().length < 3) {
+      setError(new Error('Please enter your intermediate college name (min 3 characters).'));
       return;
     }
 
@@ -88,6 +97,23 @@ export function CandidatePage() {
             />
             <div className="ui-help">Digits only, 10 characters.</div>
           </div>
+
+        <div className="ui-field">
+          <label className="ui-label" htmlFor="candidateCollegeName">
+            Intermediate College Name
+          </label>
+          <input
+            id="candidateCollegeName"
+            className="ui-input"
+            value={collegeName}
+            onChange={(e) => setCollegeName(e.target.value)}
+            placeholder="Your intermediate college name"
+            autoComplete="organization"
+            inputMode="text"
+            maxLength={120}
+          />
+          <div className="ui-help">Minimum 3 characters.</div>
+        </div>
 
           <div className="ui-row ui-row--wrap" style={{ justifyContent: 'flex-end' }}>
             <Button type="submit" variant="primary" disabled={!isValid}>
