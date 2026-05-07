@@ -5,7 +5,13 @@ import { useSessionContext } from '../context/SessionContext.jsx';
 import { getQuestions, heartbeat as hbApi, saveAnswers, submit } from '../services/examApi.js';
 import { sendBeaconJson } from '../services/beacon.js';
 import { useInterval } from '../hooks/useInterval.js';
-import { getSessionId, getActiveQuestionIndex, setActiveQuestionIndex } from '../utils/storage.js';
+import {
+  getSessionId,
+  getActiveQuestionIndex,
+  setActiveQuestionIndex,
+  getCandidateInfo,
+  isCandidateInfoValid
+} from '../utils/storage.js';
 import { ConflictBlocker } from '../components/ConflictBlocker.jsx';
 import { Timer } from '../components/Timer.jsx';
 import { SubjectTabs } from '../components/SubjectTabs.jsx';
@@ -29,6 +35,10 @@ export function ExamPage() {
   const nav = useNavigate();
   const { instanceId } = useSessionContext();
   const sessionId = getSessionId();
+
+  const candidate = useMemo(() => getCandidateInfo(), []);
+  const hasCandidate = useMemo(() => isCandidateInfoValid(candidate), [candidate]);
+  const candidateName = candidate?.name?.trim?.() || '';
 
   const [loading, setLoading] = useState(true);
   const [conflict, setConflict] = useState(null);
@@ -144,7 +154,7 @@ export function ExamPage() {
   // Heartbeat to keep active instance + timer + anti-cheat
   useInterval(() => {
     if (!sessionId) return;
-    hbApi({ sessionId, instanceId }).then((data) => {
+    hbApi({ sessionId, instanceId, candidate }).then((data) => {
       if (data?.isSubmitted) {
         nav('/result');
         return;
@@ -164,7 +174,7 @@ export function ExamPage() {
     if (!sessionId) return;
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        hbApi({ sessionId, instanceId, visibilityHidden: true })
+        hbApi({ sessionId, instanceId, visibilityHidden: true, candidate })
           .then((data) => {
             setWarningCount(data.warningCount || 0);
             if (data?.isSubmitted) nav('/result');
@@ -187,6 +197,7 @@ export function ExamPage() {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [sessionId, instanceId]);
 
+  if (!hasCandidate) return <Navigate to="/candidate" replace />;
   if (!sessionId) return <Navigate to="/instructions" replace />;
 
   if (loading) {
@@ -294,7 +305,7 @@ export function ExamPage() {
       return;
     }
     try {
-      await submit({ sessionId, instanceId, reason: 'manual' });
+      await submit({ sessionId, instanceId, reason: 'manual', candidate });
       nav('/result');
     } catch (e) {
       setError(e);
@@ -341,7 +352,7 @@ export function ExamPage() {
         <div className="exam-layout">
           <div className="exam-main">
             {/* Timer */}
-            <Timer remainingSeconds={remainingSeconds} warningCount={warningCount} />
+            <Timer remainingSeconds={remainingSeconds} warningCount={warningCount} candidateName={candidateName} />
 
             {/* Subject tabs + progress */}
             <Card className="exam-topbar">

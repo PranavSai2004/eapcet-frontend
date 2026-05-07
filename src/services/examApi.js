@@ -1,9 +1,9 @@
 import { fetchJson } from './apiClient.js';
 
-export function startExam({ instanceId }) {
+export function startExam({ instanceId, candidate }) {
   return fetchJson('/start-exam', {
     method: 'POST',
-    body: { instanceId },
+    body: { instanceId, candidate },
     retries: 1
   });
 }
@@ -21,18 +21,18 @@ export function saveAnswers({ sessionId, instanceId, answers }) {
   });
 }
 
-export function heartbeat({ sessionId, instanceId, visibilityHidden }) {
+export function heartbeat({ sessionId, instanceId, visibilityHidden, candidate }) {
   return fetchJson('/heartbeat', {
     method: 'POST',
-    body: { sessionId, instanceId, visibilityHidden },
+    body: candidate ? { sessionId, instanceId, visibilityHidden, candidate } : { sessionId, instanceId, visibilityHidden },
     retries: 1
   });
 }
 
-export function submit({ sessionId, instanceId, reason }) {
+export function submit({ sessionId, instanceId, reason, candidate }) {
   return fetchJson('/submit', {
     method: 'POST',
-    body: { sessionId, instanceId, reason },
+    body: candidate ? { sessionId, instanceId, reason, candidate } : { sessionId, instanceId, reason },
     retries: 1
   });
 }

@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 
 import { useSessionContext } from '../context/SessionContext.jsx';
 import { getResult } from '../services/examApi.js';
-import { clearSessionId, getSessionId } from '../utils/storage.js';
+import { clearCandidateInfo, clearSessionId, getSessionId } from '../utils/storage.js';
 
 // Presentational refactor only: same API call/state logic.
 import { InfoBox } from '../components/ui/InfoBox.jsx';
@@ -26,7 +26,7 @@ export function ResultPage() {
       .finally(() => setLoading(false));
   }, [sessionId, instanceId]);
 
-  if (!sessionId) return <Navigate to="/instructions" replace />;
+  if (!sessionId) return <Navigate to="/candidate" replace />;
 
   return (
     <div className="container">
@@ -87,7 +87,8 @@ export function ResultPage() {
                   className="start-exam-btn"
                   onClick={() => {
                     clearSessionId();
-                    nav('/instructions');
+                    clearCandidateInfo();
+                    nav('/candidate');
                   }}
                 >
                   🔄 Start New Exam

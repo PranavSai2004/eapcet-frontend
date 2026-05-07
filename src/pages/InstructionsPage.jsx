@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 
 import { useSessionContext } from '../context/SessionContext.jsx';
 import { startExam } from '../services/examApi.js';
-import { setSessionId } from '../utils/storage.js';
+import { getCandidateInfo, isCandidateInfoValid, setSessionId } from '../utils/storage.js';
 
 // Presentational-only primitives for consistent styling across the app.
 import { Badge } from '../components/ui/Badge.jsx';
@@ -69,6 +69,11 @@ export function InstructionsPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const candidate = useMemo(() => getCandidateInfo(), []);
+  const hasCandidate = useMemo(() => isCandidateInfoValid(candidate), [candidate]);
+
+  if (!hasCandidate) return <Navigate to="/candidate" replace />;
+
   const paletteLegend = useMemo(
     () => [
       {
@@ -114,7 +119,7 @@ export function InstructionsPage() {
     setError(null);
     setLoading(true);
     try {
-      const data = await startExam({ instanceId });
+      const data = await startExam({ instanceId, candidate });
       setSessionId(data.sessionId);
       nav('/exam');
     } catch (e) {

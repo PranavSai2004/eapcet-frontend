@@ -1,7 +1,7 @@
 // Presentational refactor only: same props, same values.
 // Enhanced: uses dedicated timer-bar styles for better visual hierarchy.
 
-export function Timer({ remainingSeconds, warningCount }) {
+export function Timer({ remainingSeconds, warningCount, candidateName }) {
   const total = Math.max(0, remainingSeconds || 0);
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
@@ -13,6 +13,9 @@ export function Timer({ remainingSeconds, warningCount }) {
   return (
     <div className="timer-bar">
       <div className="ui-stack ui-stack--sm">
+        {candidateName ? (
+          <div className="muted text-sm fw-600">👤 {candidateName}</div>
+        ) : null}
         <div className="muted text-sm fw-600">⏱ Time Remaining</div>
         <div className={`timer-bar__time${isLowTime ? ' timer-bar__time--danger' : ''}`}>
           {t}
